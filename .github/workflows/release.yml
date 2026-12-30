@@ -57,10 +57,7 @@ jobs:
         run: |
           $tag = $env:VERSION.TrimStart('v')
           $zipName = "LitePlayer-v$tag-win64.zip"
-          New-Item -ItemType Directory -Force -Path "stage/LitePlayer" | Out-Null
-          Copy-Item "dist/LitePlayer.exe" "stage/LitePlayer/"
-          Copy-Item "dist/_internal" "stage/LitePlayer/_internal" -Recurse
-          Compress-Archive -Path "stage/LitePlayer" -DestinationPath $zipName -Force
+          Compress-Archive -Path "dist/LitePlayer.exe","dist/_internal" -DestinationPath $zipName -Force
           echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
 
       - name: Publish GitHub Release
