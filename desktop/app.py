@@ -438,8 +438,8 @@ def main() -> None:
         url=f"http://127.0.0.1:{port}/",
         js_api=api,
         width=588,
-        height=720,
-        min_size=(360, 480),
+        height=660,
+        min_size=(588, 660),
         background_color="#20222b",
     )
     api.bind(window)
