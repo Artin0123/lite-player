@@ -818,33 +818,9 @@ window.addEventListener('drop', (e) => {
   if (f) void handleImportVrm(f)
 })
 
-cv.addEventListener('wheel', (e) => {
-  e.preventDefault()
-  const step = e.shiftKey ? 1.02 : 1.06
-  applyState({ zoom: cur.zoom * (e.deltaY < 0 ? step : 1 / step) })
-}, { passive: false })
-
-let drag: { sx: number; sy: number; vx: number; vy: number; moved: boolean } | null = null
-cv.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return
-  drag = { sx: e.clientX, sy: e.clientY, vx: cur.x, vy: cur.y, moved: false }
-  cv.classList.add('dragging')
-  cv.setPointerCapture(e.pointerId)
+cv.addEventListener('click', () => {
+  if (fullDrawer.classList.contains('open')) fullDrawer.classList.remove('open')
 })
-cv.addEventListener('pointermove', (e) => {
-  if (!drag) return
-  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 3) drag.moved = true
-  const fine = e.shiftKey ? 0.25 : 1
-  const scale = (fine / Math.max(1, cv.clientHeight)) * 2
-  applyState({ x: drag.vx + (e.clientX - drag.sx) * scale, y: drag.vy - (e.clientY - drag.sy) * scale })
-})
-const endDrag = () => {
-  if (drag && !drag.moved && fullDrawer.classList.contains('open')) fullDrawer.classList.remove('open')
-  drag = null
-  cv.classList.remove('dragging')
-}
-cv.addEventListener('pointerup', endDrag)
-cv.addEventListener('pointercancel', endDrag)
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
