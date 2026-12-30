@@ -933,9 +933,6 @@ function buildDrawer() {
   rAway.setAttribute('aria-pressed', 'false')
   awayBtns.push(rAway)
 
-  const sep1 = document.createElement('div'); sep1.className = 'rail-sep'
-  railView.append(sep1)
-
   for (const act of ACTIONS) {
     const b = mkSvgBtn(railView, act.iconSvg, act.label, () => triggerAction(act))
     actionBtnGroups.push({ id: act.id, btn: b })
