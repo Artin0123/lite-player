@@ -137,6 +137,9 @@ const stageWrap = document.getElementById('stageWrap') as HTMLDivElement
 const cv = document.getElementById('cv') as HTMLCanvasElement
 const fullDrawer = document.getElementById('fullDrawer') as HTMLElement
 const railView = document.getElementById('railView') as HTMLDivElement
+const railExprList = document.getElementById('railExprList') as HTMLDivElement
+const railExprUp = document.getElementById('railExprUp') as HTMLButtonElement
+const railExprDown = document.getElementById('railExprDown') as HTMLButtonElement
 const collapseBtn = document.getElementById('collapseBtn') as HTMLButtonElement
 const modelPicker = document.getElementById('modelPicker') as HTMLDivElement
 const modelTrigger = document.getElementById('modelTrigger') as HTMLButtonElement
@@ -523,18 +526,51 @@ function toggleFav(id: string) {
   renderExprBox()
 }
 
+function syncRailScrollBtns() {
+  const overflow = railExprList.scrollHeight > railExprList.clientHeight + 2
+  railExprUp.classList.toggle('show', overflow)
+  railExprDown.classList.toggle('show', overflow)
+  if (overflow) {
+    railExprUp.disabled = railExprList.scrollTop <= 1
+    railExprDown.disabled = railExprList.scrollTop + railExprList.clientHeight >= railExprList.scrollHeight - 1
+  }
+}
+railExprUp.onclick = () => railExprList.scrollBy({ top: -90, behavior: 'smooth' })
+railExprDown.onclick = () => railExprList.scrollBy({ top: 90, behavior: 'smooth' })
+railExprList.addEventListener('scroll', syncRailScrollBtns, { passive: true })
+window.addEventListener('resize', syncRailScrollBtns, { passive: true })
+
+function renderRailExprs() {
+  railExprList.innerHTML = ''
+  const favs = getFavSet(lastLoadedExprs)
+  const favList = lastLoadedExprs.filter((x) => favs.has(x.id))
+  for (const x of favList) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'rail-expr-btn'
+    const label = x.label || x.id
+    b.textContent = label
+    b.title = label
+    if (activeExprId === x.id) b.setAttribute('aria-pressed', 'true')
+    b.onclick = () => selectExpr(activeExprId === x.id ? null : x.id)
+    railExprList.append(b)
+  }
+  window.requestAnimationFrame(syncRailScrollBtns)
+}
+
 function renderExprBox() {
+  renderRailExprs()
   if (!exprBox) return
   exprBox.innerHTML = ''
   const all = lastLoadedExprs
   const favs = getFavSet(all)
   const qStr = exprSearch.trim().toLowerCase()
-  // 單一統一清單：常用永遠排在最前面，其餘緊接在後
-  const ordered = [
-    ...all.filter((x) => favs.has(x.id)),
-    ...all.filter((x) => !favs.has(x.id)),
-  ]
-  const list = ordered.filter((x) =>
+  // 平常模式：常用已常駐在右側直條，展開面板內只顯示「其他表情」不重複；
+  // 編輯常用模式：顯示完整清單，常用排在最前面並亮暖黃色
+  const source = exprEditMode
+    ? [...all.filter((x) => favs.has(x.id)), ...all.filter((x) => !favs.has(x.id))]
+    : all.filter((x) => !favs.has(x.id))
+  const list = source.filter((x) =>
     !qStr || x.id.toLowerCase().includes(qStr) || (x.label || '').toLowerCase().includes(qStr)
   )
 
@@ -552,7 +588,7 @@ function renderExprBox() {
   bClear.onclick = () => selectExpr(null)
 
   const bEdit = document.createElement('button')
-  bEdit.textContent = exprEditMode ? '完成編輯' : '編輯置頂'
+  bEdit.textContent = exprEditMode ? '完成編輯' : '編輯常用'
   bEdit.setAttribute('aria-pressed', String(exprEditMode))
   bEdit.onclick = () => {
     exprEditMode = !exprEditMode
@@ -571,7 +607,7 @@ function renderExprBox() {
       bResetFav.disabled = false
       bResetFav.setAttribute('aria-pressed', 'true')
     } else {
-      bResetFav.textContent = '重設置頂'
+      bResetFav.textContent = '重設常用'
       bResetFav.disabled = false
       bResetFav.removeAttribute('aria-pressed')
     }
@@ -915,6 +951,8 @@ function buildDrawer() {
     const b = mkSvgBtn(railView, act.iconSvg, act.label, () => triggerAction(act))
     actionBtnGroups.push({ id: act.id, btn: b })
   }
+  const sep2 = document.createElement('div'); sep2.className = 'rail-sep'
+  railView.append(sep2)
 
   // === 2. 展開後的完整四分頁側邊欄（卡片式分區，不重複外側已有按鈕） ===
   const mkCard = (parent: HTMLElement, title?: string) => {
