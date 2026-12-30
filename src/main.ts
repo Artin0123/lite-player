@@ -576,10 +576,6 @@ function renderExprBox() {
   const row1 = document.createElement('div')
   row1.className = 'row-btns equal'
 
-  const bClear = document.createElement('button')
-  bClear.textContent = '清除表情'
-  bClear.onclick = () => selectExpr(null)
-
   const bEdit = document.createElement('button')
   bEdit.textContent = exprEditMode ? '完成編輯' : '編輯常用'
   bEdit.setAttribute('aria-pressed', String(exprEditMode))
@@ -630,7 +626,7 @@ function renderExprBox() {
     }
   }
 
-  row1.append(bClear, bEdit, bResetFav)
+  row1.append(bEdit, bResetFav)
   head.append(row1)
 
   const inp = document.createElement('input')
