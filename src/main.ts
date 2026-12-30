@@ -51,9 +51,7 @@ const ICONS = {
   away: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>',
   nod: '<svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7.5"/></svg>',
   shake: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  tilt: '<svg viewBox="0 0 24 24"><path d="M9 9a3.5 3.5 0 1 1 5.2 3c-1.1.7-2.2 1.4-2.2 3"/><circle cx="12" cy="19" r="0.8" fill="currentColor"/></svg>',
   hop: '<svg viewBox="0 0 24 24"><path d="M6 17l6-5 6 5M6 11l6-5 6 5"/></svg>',
-  shy: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>',
 }
 
 interface DesktopApi {
@@ -70,9 +68,7 @@ function getDesktopApi(): DesktopApi | null {
 const ACTIONS: { id: ActionId; label: string; iconSvg: string; durMs: number }[] = [
   { id: 'nod', label: '點頭', iconSvg: ICONS.nod, durMs: 950 },
   { id: 'shake', label: '搖頭', iconSvg: ICONS.shake, durMs: 1050 },
-  { id: 'tilt', label: '歪頭', iconSvg: ICONS.tilt, durMs: 1800 },
   { id: 'hop', label: '輕跳', iconSvg: ICONS.hop, durMs: 650 },
-  { id: 'shy', label: '害羞', iconSvg: ICONS.shy, durMs: 2400 },
 ]
 
 const BG_MAP: Record<string, string> = {
@@ -527,13 +523,10 @@ function toggleFav(id: string) {
 }
 
 function syncRailScrollBtns() {
-  const overflow = railExprList.scrollHeight > railExprList.clientHeight + 2
-  railExprUp.classList.toggle('show', overflow)
-  railExprDown.classList.toggle('show', overflow)
-  if (overflow) {
-    railExprUp.disabled = railExprList.scrollTop <= 1
-    railExprDown.disabled = railExprList.scrollTop + railExprList.clientHeight >= railExprList.scrollHeight - 1
-  }
+  const canUp = railExprList.scrollTop > 2
+  const canDown = railExprList.scrollTop + railExprList.clientHeight < railExprList.scrollHeight - 2
+  railExprUp.classList.toggle('show', canUp)
+  railExprDown.classList.toggle('show', canDown)
 }
 railExprUp.onclick = () => railExprList.scrollBy({ top: -90, behavior: 'smooth' })
 railExprDown.onclick = () => railExprList.scrollBy({ top: 90, behavior: 'smooth' })

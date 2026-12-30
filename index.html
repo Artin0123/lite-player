@@ -46,8 +46,8 @@
     width: 22px; height: 1px; margin: 2px 0; background: rgba(255, 255, 255, 0.12); flex-shrink: 0;
   }
   #railExprWrap {
-    flex: 1; min-height: 0; padding: 2px 6px 8px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    position: relative; flex: 1; min-height: 0; padding: 2px 6px 8px;
+    display: flex; flex-direction: column; align-items: center;
   }
   #railExprList {
     flex: 1; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain;
@@ -61,14 +61,21 @@
     font-size: 13px !important; line-height: 1.25; letter-spacing: 1px;
   }
   .rail-scroll-btn {
-    width: 36px; height: 22px; min-height: 22px !important; padding: 0 !important;
-    flex-shrink: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, 0.06) !important;
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 5;
+    width: 24px; height: 24px; min-height: 24px !important; padding: 0 !important;
+    border-radius: 50% !important; display: none; align-items: center; justify-content: center;
+    background: rgba(20, 23, 34, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
   }
+  .rail-scroll-btn:hover { background: rgba(45, 52, 74, 0.96) !important; }
+  .rail-scroll-btn:active { transform: translateX(-50%) scale(0.92) !important; }
+  #railExprUp { top: 2px; }
+  #railExprDown { bottom: 8px; }
   .rail-scroll-btn.show { display: flex; }
   .rail-scroll-btn svg {
-    width: 14px; height: 14px; display: block;
-    fill: none; stroke: currentColor; stroke-width: 2.2;
+    width: 13px; height: 13px; display: block;
+    fill: none; stroke: currentColor; stroke-width: 2.3;
     stroke-linecap: round; stroke-linejoin: round;
   }
 
