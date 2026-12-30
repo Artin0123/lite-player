@@ -437,9 +437,9 @@ def main() -> None:
         "Lite Player",
         url=f"http://127.0.0.1:{port}/",
         js_api=api,
-        width=588,
-        height=660,
-        min_size=(588, 660),
+        width=560,
+        height=640,
+        min_size=(560, 640),
         background_color="#20222b",
     )
     api.bind(window)
