@@ -1,0 +1,75 @@
+name: Build & Release Windows Portable
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag / version (e.g. 0.0.2)'
+        required: true
+        default: '0.0.2'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller
+
+      - name: Typecheck & unit tests
+        shell: pwsh
+        run: |
+          npm run typecheck
+          python -m unittest desktop/test_app.py -v
+
+      - name: Build frontend, icon, and portable executable
+        shell: pwsh
+        run: |
+          npm run build
+          python desktop/make_icon.py
+          pyinstaller --noconfirm --distpath . LitePlayer.spec
+
+      - name: Package clean portable ZIP
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $tag = $env:VERSION.TrimStart('v')
+          $zipName = "LitePlayer-v$tag-win64.zip"
+          New-Item -ItemType Directory -Force -Path "stage/LitePlayer" | Out-Null
+          Copy-Item "dist/LitePlayer.exe" "stage/LitePlayer/"
+          Copy-Item "dist/_internal" "stage/LitePlayer/_internal" -Recurse
+          Compress-Archive -Path "stage/LitePlayer" -DestinationPath $zipName -Force
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+        run: |
+          gh release create "$env:TAG" "$env:ZIP_NAME" `
+            --target "${{ github.sha }}" `
+            --title "$env:TAG" `
+            --generate-notes

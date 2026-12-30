@@ -39,6 +39,10 @@ npm run typecheck
 .\.venv\Scripts\python.exe -m unittest desktop\test_app.py -v
 ```
 
+### 4. GitHub Actions 手動發佈 Release
+
+在 GitHub 倉庫的 **Actions → Build & Release Windows Portable → Run workflow** 輸入版號（例如 `0.0.2`），即會在乾淨的 `windows-latest` 環境自動跑完型別檢查、單元測試、打包 `LitePlayer-v<版號>-win64.zip` 並發佈到 Releases（不會在每次 commit 自動觸發）。
+
 ## 架構筆記
 
 * **視窗置頂**：`pywebview` 內建 `winforms.py` 的 `on_top` 屬性在背景執行緒呼叫會觸發 WinForms 跨執行緒死鎖，因此 `desktop/app.py` 改用純 Win32 `EnumWindows` + `SetWindowPos(..., SWP_ASYNCWINDOWPOS)` 非同步切換置頂。
