@@ -480,10 +480,22 @@ async function clearCalibration() {
   showToast('已清除鏡頭校正（恢復原始鏡頭角度）')
 }
 
+function syncActiveExprUi() {
+  for (const b of railExprList.querySelectorAll<HTMLButtonElement>('button[data-expr-id]')) {
+    if (b.dataset.exprId === activeExprId) b.setAttribute('aria-pressed', 'true')
+    else b.removeAttribute('aria-pressed')
+  }
+  if (!exprBox || exprEditMode) return
+  for (const b of exprBox.querySelectorAll<HTMLButtonElement>('.expr-btn[data-expr-id]')) {
+    if (b.dataset.exprId === activeExprId) b.setAttribute('aria-pressed', 'true')
+    else b.removeAttribute('aria-pressed')
+  }
+}
+
 function selectExpr(id: string | null) {
   activeExprId = id
   player.setExpression(id)
-  renderExprBox()
+  syncActiveExprUi()
 }
 
 function autoPickExprIds(exprs: BodyExpression[]): string[] {
@@ -519,7 +531,7 @@ function toggleFav(id: string) {
   else favs.add(id)
   config.favExprs[currentModelId] = [...favs]
   writeConfig()
-  renderExprBox()
+  renderExprBox(true)
 }
 
 function syncRailScrollBtns() {
@@ -534,6 +546,7 @@ railExprList.addEventListener('scroll', syncRailScrollBtns, { passive: true })
 window.addEventListener('resize', syncRailScrollBtns, { passive: true })
 
 function renderRailExprs() {
+  const prevScroll = railExprList.scrollTop
   railExprList.innerHTML = ''
   const favs = getFavSet(lastLoadedExprs)
   const favList = lastLoadedExprs.filter((x) => favs.has(x.id))
@@ -541,6 +554,7 @@ function renderRailExprs() {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'rail-expr-btn'
+    b.dataset.exprId = x.id
     const label = x.label || x.id
     b.textContent = label
     b.title = label
@@ -548,12 +562,16 @@ function renderRailExprs() {
     b.onclick = () => selectExpr(activeExprId === x.id ? null : x.id)
     railExprList.append(b)
   }
+  railExprList.scrollTop = prevScroll
   window.requestAnimationFrame(syncRailScrollBtns)
 }
 
-function renderExprBox() {
+function renderExprBox(preserveScroll = false) {
   renderRailExprs()
   if (!exprBox) return
+  const prevGridScroll = preserveScroll
+    ? (exprBox.querySelector<HTMLDivElement>('.expr-grid')?.scrollTop ?? 0)
+    : 0
   exprBox.innerHTML = ''
   const all = lastLoadedExprs
   const favs = getFavSet(all)
@@ -652,6 +670,7 @@ function renderExprBox() {
       if (favs.has(x.id)) b.classList.add('fav-on')
       b.onclick = () => toggleFav(x.id)
     } else {
+      b.dataset.exprId = x.id
       if (activeExprId === x.id) b.setAttribute('aria-pressed', 'true')
       b.onclick = () => selectExpr(activeExprId === x.id ? null : x.id)
     }
@@ -659,6 +678,7 @@ function renderExprBox() {
   }
   card.append(grid)
   exprBox.append(card)
+  if (preserveScroll) grid.scrollTop = prevGridScroll
 }
 
 function rebuildExprs(expressions: BodyExpression[], meta: ExprMeta | null) {
